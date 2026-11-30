@@ -53,8 +53,10 @@ export default function LineChart({ points, active, onSelect, label, height = 20
     return () => ro.disconnect()
   }, [])
 
-  const PAD = { top: 44, right: 52, bottom: 28, left: 10 }
   const n = points.length
+  const hasCompare = points.some((p) => p.compare != null)
+  // Room above the line for the value bubble; the done-vs-planned chart shows its numbers above the chart instead.
+  const PAD = { top: hasCompare ? 16 : 44, right: 52, bottom: 28, left: 10 }
   const innerW = W - PAD.left - PAD.right
   const max = niceMax(Math.max(...points.flatMap((p) => [p.value, p.compare ?? 0])))
   const x = (i) => PAD.left + (n === 1 ? innerW / 2 : (i * innerW) / (n - 1))
@@ -64,7 +66,6 @@ export default function LineChart({ points, active, onSelect, label, height = 20
   const path = (key) => smoothPath(points.map((p, i) => [x(i), y(p[key])]))
   const line = path('value')
   const area = `${line} L${x(n - 1)} ${base} L${x(0)} ${base} Z`
-  const hasCompare = points.some((p) => p.compare != null)
   const cLine = hasCompare ? path('compare') : ''
   const cArea = hasCompare ? `${cLine} L${x(n - 1)} ${base} L${x(0)} ${base} Z` : ''
   const gradPlan = gradId + 'p'
@@ -96,14 +97,6 @@ export default function LineChart({ points, active, onSelect, label, height = 20
     const cx = Math.min(Math.max(x(active), PAD.left + w / 2), W - PAD.right - w / 2)
     const top = Math.max(2, y(sel.value) - 40)
     return { text, w, cx, top }
-  })()
-
-  // Two-value popup (done vs planned), beside the picked point, kept inside the chart.
-  const pop = sel && hasCompare && (() => {
-    const w = 140, h = 66
-    const px = x(active)
-    const left = px + 16 + w <= W - PAD.right + 6 ? px + 16 : px - 16 - w
-    return { w, h, left: Math.max(2, left), top: PAD.top - 6, title: sel.week ? `Week ${sel.week}` : sel.date }
   })()
 
   return (
@@ -159,18 +152,6 @@ export default function LineChart({ points, active, onSelect, label, height = 20
               <g className="tip">
                 <rect x={tip.cx - tip.w / 2} y={tip.top} width={tip.w} height={26} rx={13} />
                 <text x={tip.cx} y={tip.top + 17} textAnchor="middle">{tip.text}</text>
-              </g>
-            )}
-            {pop && (
-              <g className="pop">
-                <rect x={pop.left} y={pop.top} width={pop.w} height={pop.h} rx={10} />
-                <text x={pop.left + 12} y={pop.top + 19} className="head">{pop.title}</text>
-                <circle cx={pop.left + 16} cy={pop.top + 36} r={4} fill="var(--chart)" />
-                <text x={pop.left + 26} y={pop.top + 40} className="mute">Done</text>
-                <text x={pop.left + pop.w - 12} y={pop.top + 40} textAnchor="end" className="val">{sel.value} km</text>
-                <circle cx={pop.left + 16} cy={pop.top + 54} r={4} fill="var(--plan)" />
-                <text x={pop.left + 26} y={pop.top + 58} className="mute">Planned</text>
-                <text x={pop.left + pop.w - 12} y={pop.top + 58} textAnchor="end" className="val">{sel.compare} km</text>
               </g>
             )}
           </>

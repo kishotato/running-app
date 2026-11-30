@@ -11,11 +11,27 @@ export function loggedKm(session, log) {
   return Number.isFinite(actual) && log.distanceKm !== '' && log.distanceKm != null ? actual : session.distanceKm || 0
 }
 
+/**
+ * The distance a race really is: the one you typed on the race screen (saved on this phone),
+ * else the one in the plan file. Lets you fill in a "TBC" distance without editing the plan.
+ */
+export function raceDistance(race, log) {
+  const set = Number(log?.raceDistanceKm)
+  return log?.raceDistanceKm !== '' && log?.raceDistanceKm != null && Number.isFinite(set) && set > 0 ? set : race.distanceKm || null
+}
+
 /** Km for a race you've marked done: the distance you logged, else the race's own distance. */
 export function raceKm(race, log) {
   if (!log?.completed) return 0
   const actual = Number(log.distanceKm)
-  return log.distanceKm !== '' && log.distanceKm != null && Number.isFinite(actual) ? actual : race.distanceKm || 0
+  return log.distanceKm !== '' && log.distanceKm != null && Number.isFinite(actual) ? actual : raceDistance(race, log) || 0
+}
+
+/** Elevation gain (m) you logged for a done session or race; 0 if none. */
+export function loggedElevation(log) {
+  if (!log?.completed) return 0
+  const e = Number(log.elevation)
+  return log.elevation !== '' && log.elevation != null && Number.isFinite(e) ? e : 0
 }
 
 export function weekStats(week, logs, races = []) {
@@ -46,7 +62,7 @@ export function round1(n) {
  * km and time come from your logs; time only counts runs where you entered a duration.
  */
 export function periodStats(plan, logs, start, end) {
-  let km = 0, sec = 0, sessions = 0, done = 0, runsDone = 0, plannedKm = 0
+  let km = 0, sec = 0, elev = 0, sessions = 0, done = 0, runsDone = 0, plannedKm = 0
   for (let d = start; d <= end; d = addDays(d, 1)) {
     const day = plan.days[d]
     if (!day) continue
@@ -58,7 +74,7 @@ export function periodStats(plan, logs, start, end) {
       km += loggedKm(s, log)
       if (!log?.completed) continue
       done++
-      if (isRun) { runsDone++; sec += parseDuration(log.duration) || 0 }
+      if (isRun) { runsDone++; sec += parseDuration(log.duration) || 0; elev += loggedElevation(log) }
     }
   }
   // Races are separate from plan sessions: add the ones you've done that fall in this period.
@@ -69,6 +85,7 @@ export function periodStats(plan, logs, start, end) {
     km += raceKm(r, log)
     runsDone++
     sec += parseDuration(log.duration) || 0
+    elev += loggedElevation(log)
   }
-  return { km, sec, sessions, done, runsDone, plannedKm }
+  return { km, sec, elev, sessions, done, runsDone, plannedKm }
 }

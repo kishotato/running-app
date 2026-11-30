@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useStore } from '../store.jsx'
 import { daysBetween, formatDay, todayISO } from '../lib/dates.js'
 import { sessionLabel } from '../lib/plan.js'
+import { raceDistance } from '../lib/stats.js'
 import { paceFrom, paceRange } from '../lib/pace.js'
 import { hrZones, zoneColor, zoneLabel } from '../lib/zones.js'
 import Icon from '../components/Icon.jsx'
@@ -182,6 +183,7 @@ function LogForm({ session, onSaved }) {
     distanceKm: existing.distanceKm ?? '',
     duration: existing.duration ?? '',
     avgHr: existing.avgHr ?? '',
+    elevation: existing.elevation ?? '',
     rpe: existing.rpe ?? null,
     feel: existing.feel ?? null,
     notes: existing.notes ?? '',
@@ -216,6 +218,10 @@ function LogForm({ session, onSaved }) {
           <label className="field">
             <span>Avg HR</span>
             <input type="number" inputMode="numeric" min="0" value={form.avgHr} onChange={set('avgHr')} />
+          </label>
+          <label className="field">
+            <span>Elevation (m)</span>
+            <input type="number" inputMode="numeric" min="0" value={form.elevation} onChange={set('elevation')} />
           </label>
           <div className="field">
             <span>Pace</span>
@@ -291,7 +297,7 @@ function RpeDialog({ onClose }) {
 
 // Plan fields (before the race) and result fields (after it). All saved in the race's log.
 const RACE_TEXT_FIELDS = ['goal', 'backupGoal', 'pacing', 'carbsPerHour', 'fluidPerHour', 'fuelPlan', 'electrolytes',
-  'shoes', 'kit', 'startTime', 'logistics', 'distanceKm', 'duration', 'avgHr', 'place', 'fuelActual', 'wentWell', 'improve', 'notes']
+  'shoes', 'kit', 'startTime', 'logistics', 'raceDistanceKm', 'distanceKm', 'duration', 'avgHr', 'elevation', 'place', 'fuelActual', 'wentWell', 'improve', 'notes']
 
 function RaceDetail({ race, onSaved }) {
   const { logs, saveLog } = useStore()
@@ -304,7 +310,8 @@ function RaceDetail({ race, onSaved }) {
   })
   const [showRpe, setShowRpe] = useState(false)
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e?.target ? e.target.value : e }))
-  const pace = paceFrom(Number(form.distanceKm || race.distanceKm), form.duration)
+  const officialKm = raceDistance(race, { raceDistanceKm: form.raceDistanceKm })
+  const pace = paceFrom(Number(form.distanceKm || officialKm), form.duration)
   const days = daysBetween(todayISO(), race.date)
 
   const submit = (e) => {
@@ -335,12 +342,17 @@ function RaceDetail({ race, onSaved }) {
 
       <div className="stat-grid">
         <Stat label="Date" value={formatDay(race.date, { day: 'numeric', month: 'short', year: 'numeric' })} />
-        <Stat label="Distance" value={race.distanceKm ? `${race.distanceKm} km` : 'TBC'} />
+        <Stat label="Distance" value={officialKm ? `${officialKm} km` : 'TBC'} />
         <Stat label={days >= 0 ? 'Days to go' : 'Days ago'} value={String(Math.abs(days))} />
       </div>
 
       <form className="card flat log-form" onSubmit={submit}>
         <h3>Goals</h3>
+        <label className="field">
+          <span>Race distance (km){race.distanceKm ? '' : ' · not in the plan yet'}</span>
+          <input type="number" inputMode="decimal" step="0.1" min="0" placeholder={race.distanceKm ?? 'e.g. 169'}
+            value={form.raceDistanceKm} onChange={set('raceDistanceKm')} />
+        </label>
         <div className="field-grid">
           {text('goal', 'Goal (A)', { placeholder: 'e.g. sub-1:30' })}
           {text('backupGoal', 'Fallback goal (B)', { placeholder: 'e.g. finish strong' })}
@@ -367,7 +379,7 @@ function RaceDetail({ race, onSaved }) {
         <div className="field-grid">
           <label className="field">
             <span>Distance (km)</span>
-            <input type="number" inputMode="decimal" step="0.01" min="0" placeholder={race.distanceKm ?? 'Actual distance'}
+            <input type="number" inputMode="decimal" step="0.01" min="0" placeholder={officialKm ?? 'Actual distance'}
               value={form.distanceKm} onChange={set('distanceKm')} />
           </label>
           <label className="field">
@@ -377,6 +389,10 @@ function RaceDetail({ race, onSaved }) {
           <label className="field">
             <span>Avg HR</span>
             <input type="number" inputMode="numeric" min="0" value={form.avgHr} onChange={set('avgHr')} />
+          </label>
+          <label className="field">
+            <span>Elevation (m)</span>
+            <input type="number" inputMode="numeric" min="0" value={form.elevation} onChange={set('elevation')} />
           </label>
           <div className="field">
             <span>Pace</span>
