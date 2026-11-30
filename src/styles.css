@@ -587,7 +587,9 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); }
 @media (max-width: 360px) { .today-card .hero-number { font-size: 4.5rem; } }
 
 /* Two dropdowns side by side; done-vs-planned readout above the plan chart */
-.select-group { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.select-group { display: flex; gap: 8px; }
+.select-group .select-pill { flex: 1; min-width: 0; }
+.select-group .select-pill select { width: 100%; }
 .week-readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 0.95rem; }
 .week-readout .readout-vals { margin-left: auto; display: inline-flex; gap: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .week-readout .readout-vals span { display: inline-flex; align-items: center; gap: 6px; }

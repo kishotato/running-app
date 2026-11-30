@@ -16,10 +16,10 @@ const RANGES = [
 
 // Plan to date: everything so far, or a recent stretch.
 const TO_DATE_RANGES = [
-  { value: 'plan', label: 'Plan to date' },
-  { value: '4', label: 'Last 4 weeks' },
-  { value: '13', label: 'Last 3 months' },
-  { value: '26', label: 'Last 6 months' },
+  { value: 'plan', label: 'To date' },
+  { value: '4', label: '4 weeks' },
+  { value: '13', label: '3 months' },
+  { value: '26', label: '6 months' },
 ]
 
 /** Last day of the month "YYYY-MM". */
@@ -202,9 +202,8 @@ function PlanToDate({ onOpenSession }) {
 
   return (
     <section className="card flat progress-section">
-      <div className="row-between">
-        <h3>{month ? parseISO(`${month}-01`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : 'Plan to date'}</h3>
-        <div className="select-group">
+      <h3>{month ? parseISO(`${month}-01`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : 'Plan to date'}</h3>
+      <div className="select-group">
           <label className="select-pill">
             <span className="sr-only">Time range</span>
             <select value={month ? 'month' : range} onChange={(e) => { setRange(e.target.value); setMonth(''); setPicked(null) }}>
@@ -216,14 +215,13 @@ function PlanToDate({ onOpenSession }) {
           <label className="select-pill">
             <span className="sr-only">Month</span>
             <select value={month} onChange={(e) => { setMonth(e.target.value); setPicked(null) }}>
-              <option value="">Month…</option>
+              <option value="">Month</option>
               {months.map((m) => (
-                <option key={m} value={m}>{parseISO(`${m}-01`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</option>
+                <option key={m} value={m}>{parseISO(`${m}-01`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}</option>
               ))}
             </select>
             <Icon name="down" size={16} />
           </label>
-        </div>
       </div>
       {!started
         ? <p className="muted">{today < plan.firstDate
