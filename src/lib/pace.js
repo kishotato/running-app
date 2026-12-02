@@ -9,6 +9,18 @@ export function parseDuration(text) {
   return parts.reduce((total, n) => total * 60 + n, 0)
 }
 
+/**
+ * Formats a time as you type it, filling in the colons from the right like a stopwatch:
+ * "4530" -> "45:30", "13015" -> "1:30:15". Anything that isn't a digit (dots, commas) is ignored,
+ * because the phone's number keypad has no colon.
+ */
+export function typeDuration(text) {
+  const d = String(text).replace(/\D/g, '').replace(/^0+(?=\d{3})/, '').slice(0, 6)
+  if (d.length <= 2) return d
+  if (d.length <= 4) return `${d.slice(0, -2)}:${d.slice(-2)}`
+  return `${d.slice(0, -4)}:${d.slice(-4, -2)}:${d.slice(-2)}`
+}
+
 export function formatDuration(totalSec) {
   if (totalSec == null) return ''
   const s = Math.round(totalSec)

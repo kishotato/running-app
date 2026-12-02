@@ -3,7 +3,7 @@ import { useStore } from '../store.jsx'
 import { daysBetween, formatDay, todayISO } from '../lib/dates.js'
 import { sessionLabel } from '../lib/plan.js'
 import { raceDistance } from '../lib/stats.js'
-import { paceFrom, paceRange } from '../lib/pace.js'
+import { paceFrom, paceRange, typeDuration } from '../lib/pace.js'
 import { hrZones, zoneColor, zoneLabel } from '../lib/zones.js'
 import Icon from '../components/Icon.jsx'
 import { DoneButton } from '../components/ui.jsx'
@@ -213,7 +213,7 @@ function LogForm({ session, onSaved }) {
           </label>
           <label className="field">
             <span>Time (h:mm:ss)</span>
-            <input type="text" inputMode="numeric" placeholder="45:30" value={form.duration} onChange={set('duration')} />
+            <input type="text" inputMode="numeric" placeholder="45:30" value={form.duration} onChange={(e) => set('duration')(typeDuration(e.target.value))} />
           </label>
           <label className="field">
             <span>Avg HR</span>
@@ -384,7 +384,7 @@ function RaceDetail({ race, onSaved }) {
           </label>
           <label className="field">
             <span>Finish time (h:mm:ss)</span>
-            <input type="text" inputMode="numeric" placeholder="1:29:30" value={form.duration} onChange={set('duration')} />
+            <input type="text" inputMode="numeric" placeholder="1:29:30" value={form.duration} onChange={(e) => set('duration')(typeDuration(e.target.value))} />
           </label>
           <label className="field">
             <span>Avg HR</span>
